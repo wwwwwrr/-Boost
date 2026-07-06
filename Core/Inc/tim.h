@@ -36,12 +36,19 @@ extern TIM_HandleTypeDef htim1;
 
 extern TIM_HandleTypeDef htim2;
 
+extern TIM_HandleTypeDef htim3;
+
 /* USER CODE BEGIN Private defines */
+#define TIM3_CONTROL_FREQ_HZ  10000U
+#define TIM3_TIMER_CLOCK_HZ   72000000U
+#define TIM3_PRESCALER        0U
+#define TIM3_PERIOD           ((TIM3_TIMER_CLOCK_HZ / ((TIM3_PRESCALER + 1U) * TIM3_CONTROL_FREQ_HZ)) - 1U)
 
 /* USER CODE END Private defines */
 
 void MX_TIM1_Init(void);
 void MX_TIM2_Init(void);
+void MX_TIM3_Init(void);
 
 void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
 

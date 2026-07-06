@@ -40,21 +40,30 @@ typedef struct {
 } ADC_ChannelData_t;
 
 typedef struct {
-    ADC_ChannelData_t uout;     // 输出电压
-    ADC_ChannelData_t iout;     // 输出电流
-    ADC_ChannelData_t power;    // 电源输入/功率相关电压
-    ADC_ChannelData_t phase_a;  // A 相电感电流
+    ADC_ChannelData_t uout;     // 输出电压通道
+    ADC_ChannelData_t iout;     // 输出电流通道
+    ADC_ChannelData_t power;    // 电源输入/功率相关电压通道
+    ADC_ChannelData_t phase_a;  // A 相电感电流通道
 } ADC_Data_t;
 
+typedef struct {
+    float uout;     // 输出电压，单位 V
+    float iout;     // 输出电流，单位 A
+    float power;    // 电源输入/功率相关电压，单位 V
+    float phase_a;  // A 相电感电流，单位 A
+} ADC_FinalData_t;
 
+// 更新 ADC 数据，并返回当前最终换算值。
+const ADC_FinalData_t *ADC_UpdateData(void);
 
-void ADC_UpdateData(void);
+// 获取当前 ADC 通道详细数据，包含 raw、ADC 引脚电压和最终换算值。
 const ADC_Data_t *ADC_GetData(void);
-float ADC_Signl_GetValue(ADC_channel channel);
+
+// 获取上一时刻最终换算值。
+const ADC_FinalData_t *ADC_GetLastValueData(void);
+
 void ADC_Start(void);
-
 void ADC_Stop(void);
-
 void ADC_TIM_CC_IRQHandler(TIM_HandleTypeDef *htim);
 
 #endif // BSP_ADC_H

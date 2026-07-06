@@ -844,6 +844,13 @@
         </Group>
         <Group>
           <GroupName>Application/Core/pid</GroupName>
+          <Files>
+            <File>
+              <FileName>pid.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\pid\pid.c</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>Application/Core/pwm_adc</GroupName>

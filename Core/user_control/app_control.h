@@ -42,7 +42,7 @@ void APP_ControlInit(void);
 // 控制模块总调度函数。
 void APP_ControlTask(void);
 
-// 高实时控制任务，每次 APP_ControlTask 调用都会执行一次。
+// 高实时控制任务，由 TIM3 10kHz 中断调用。
 void APP_ControlFastTask(void);
 
 // 中速管理任务，当前由 APP_ControlTask 按 10ms 周期调用。
