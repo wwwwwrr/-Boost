@@ -2,7 +2,7 @@
 
 #define ADC1_DATA_SIZE 3
 
-static uint16_t adc1_data[ADC1_DATA_SIZE] = {0};
+static volatile uint16_t adc1_data[ADC1_DATA_SIZE] = {0};
 static ADC_Data_t s_adc_data;
 static ADC_FinalData_t s_adc_final_data;
 static ADC_FinalData_t s_adc_last_value_data;
@@ -128,23 +128,9 @@ void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
     }
 }
 
-void ADC_TIM_CC_IRQHandler(TIM_HandleTypeDef *htim)
+void HAL_TIM_OC_DelayElapsedCallback(TIM_HandleTypeDef *htim)
 {
-    if ((__HAL_TIM_GET_FLAG(htim, TIM_FLAG_CC1) != RESET) &&
-        (__HAL_TIM_GET_IT_SOURCE(htim, TIM_IT_CC1) != RESET)) {
-        __HAL_TIM_CLEAR_IT(htim, TIM_IT_CC1);
-
-        if (htim->Instance == TIM2) {
-            HAL_ADC_Start_IT(&hadc2);
-        }
-    }
-
-    if ((__HAL_TIM_GET_FLAG(htim, TIM_FLAG_CC2) != RESET) &&
-        (__HAL_TIM_GET_IT_SOURCE(htim, TIM_IT_CC2) != RESET)) {
-        __HAL_TIM_CLEAR_IT(htim, TIM_IT_CC2);
-
-        if (htim->Instance == TIM2) {
-            HAL_ADC_Start_IT(&hadc2);
-        }
+    if (htim->Instance == TIM2) {
+        HAL_ADC_Start_IT(&hadc2);
     }
 }

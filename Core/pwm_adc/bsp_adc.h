@@ -9,21 +9,19 @@
 #define BSP_ADC_FULL_SCALE         4096.0f
 
 // VOUT = Vadc_uout * 26。
-#define BSP_ADC_UOUT_GAIN          26.0f
+#define BSP_ADC_UOUT_GAIN          25.64f
 
 // Vpow = Vadc_pow * 5。
-#define BSP_ADC_POW_GAIN           5.0f
+#define BSP_ADC_POW_GAIN           5.267f
 
-// 电流采样电阻，原理图中 IOUT 和相电流采样电阻均为 5mΩ。
-#define BSP_ADC_CURRENT_RSENSE     0.005f
+// 电流采样电阻
+#define BSP_ADC_PHASE_CURRENT_RSENSE     0.005f
+#define BSP_ADC_OUT_CURRENT_RSENSE           0.01f
 
-// Iout = Vadc_iout * 20。
-#define BSP_ADC_IOUT_GAIN          (1.0f / (10.0f * BSP_ADC_CURRENT_RSENSE))
+#define BSP_ADC_IOUT_GAIN          (1.0f / (25.64f * BSP_ADC_OUT_CURRENT_RSENSE))
 
-// Vadc_adca = VREF + 25 * Ia * 0.005，VREF = 1.1V。
-// Ia = (Vadc_adca - VREF) * 8。
 #define BSP_ADC_PHASE_VREF         1.1f
-#define BSP_ADC_PHASE_GAIN         (1.0f / (25.0f * BSP_ADC_CURRENT_RSENSE))
+#define BSP_ADC_PHASE_GAIN         (1.0f / (25.64f * BSP_ADC_PHASE_CURRENT_RSENSE))
 
 typedef enum {
     ADC_UOUT = 0,
@@ -64,6 +62,5 @@ const ADC_FinalData_t *ADC_GetLastValueData(void);
 
 void ADC_Start(void);
 void ADC_Stop(void);
-void ADC_TIM_CC_IRQHandler(TIM_HandleTypeDef *htim);
 
 #endif // BSP_ADC_H

@@ -9,6 +9,17 @@
 /bin
 /obj
 /out
+*.d
+*.o
+*.crf
+*._2i
+*.dep
+*.axf
+*.htm
+*.l2p
+*.map
+*.uvguix
+*.uvoptx
 
 # eide template
 *.ept
