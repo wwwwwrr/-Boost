@@ -26,6 +26,7 @@
 "boost\stm32f1xx_hal_tim_ex.o"
 "boost\stm32f1xx_hal_uart.o"
 "boost\system_stm32f1xx.o"
+"boost\pid.o"
 "boost\bsp_adc.o"
 "boost\bsp_pwm.o"
 "boost\app_control.o"

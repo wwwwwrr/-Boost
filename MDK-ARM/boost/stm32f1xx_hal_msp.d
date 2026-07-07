@@ -33,4 +33,6 @@ boost\stm32f1xx_hal_msp.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uar
 boost\stm32f1xx_hal_msp.o: D:\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
 boost\stm32f1xx_hal_msp.o: ..\Core\user_control\app_control.h
 boost\stm32f1xx_hal_msp.o: ../Core/Inc/main.h
+boost\stm32f1xx_hal_msp.o: ..\Core\pwm_adc\bsp_adc.h
+boost\stm32f1xx_hal_msp.o: ../Core/Inc/adc.h
 boost\stm32f1xx_hal_msp.o: ..\Core\user_control\app_config.h

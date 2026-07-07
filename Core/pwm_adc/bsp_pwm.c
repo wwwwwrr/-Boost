@@ -150,7 +150,7 @@ void PWM_ApplyConfig(uint32_t channel, const PWM_Config_t *config)
     }
 
     PWM_SetDutyByChannel(channel, s_pwm_config[pwm_index].pwm_duty);
-    PWM_SetDeadTime(s_pwm_config[pwm_index].DeadTime);
+    //PWM_SetDeadTime(s_pwm_config[pwm_index].DeadTime);
 
 }
 

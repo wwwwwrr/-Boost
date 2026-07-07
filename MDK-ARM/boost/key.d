@@ -34,4 +34,6 @@ boost\key.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 boost\key.o: D:\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
 boost\key.o: ..\Core\user_control\app_control.h
 boost\key.o: ../Core/Inc/main.h
+boost\key.o: ..\Core\pwm_adc\bsp_adc.h
+boost\key.o: ../Core/Inc/adc.h
 boost\key.o: ..\Core\user_control\app_config.h

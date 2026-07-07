@@ -362,6 +362,12 @@ void APP_ControlSlowTask(void)
      * OLED update and UART print belong here.
      * Keep printf/OLED out of APP_ControlFastTask().
      */
+    printf("Uout: %.2f V, Iout: %.2f A, Power: %.2f W, Duty: %.2f %%\r\n",
+           s_adc_ctrl_data.uout,
+           s_adc_ctrl_data.iout,
+           s_adc_ctrl_data.power,
+           s_power_ctrl.duty_total);
+           printf("Phase A Current: %.2f A\r\n", s_adc_ctrl_data.phase_a);
 }
 
 // 外部调用该函数请求启动，真正启动动作由中速任务执行。

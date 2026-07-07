@@ -35,3 +35,9 @@ boost\app_control.o: D:\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
 boost\app_control.o: ..\Core\user_control\app_control.h
 boost\app_control.o: ..\Core\user_control\app_config.h
 boost\app_control.o: ../Core/Inc/main.h
+boost\app_control.o: ..\Core\pwm_adc\bsp_adc.h
+boost\app_control.o: ../Core/Inc/adc.h
+boost\app_control.o: ..\Core\pwm_adc\bsp_pwm.h
+boost\app_control.o: ../Core/Inc/Key.h
+boost\app_control.o: ..\Core\pid\pid.h
+boost\app_control.o: ../Core/Inc/tim.h

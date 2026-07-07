@@ -34,5 +34,6 @@ boost\bsp_adc.o: ../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_uart.h
 boost\bsp_adc.o: D:\keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdio.h
 boost\bsp_adc.o: ..\Core\user_control\app_control.h
 boost\bsp_adc.o: ../Core/Inc/main.h
+boost\bsp_adc.o: ..\Core\pwm_adc\bsp_adc.h
 boost\bsp_adc.o: ..\Core\user_control\app_config.h
 boost\bsp_adc.o: ../Core/Inc/adc.h

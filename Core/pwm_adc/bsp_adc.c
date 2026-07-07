@@ -2,7 +2,7 @@
 
 #define ADC1_DATA_SIZE 3
 
-static uint32_t adc1_data[ADC1_DATA_SIZE] = {0};
+static uint16_t adc1_data[ADC1_DATA_SIZE] = {0};
 static ADC_Data_t s_adc_data;
 static ADC_FinalData_t s_adc_final_data;
 static ADC_FinalData_t s_adc_last_value_data;
@@ -51,7 +51,7 @@ static void ADC_UpdatePhaseChannel(ADC_ChannelData_t *channel, uint16_t raw)
 
 void ADC_Start(void)
 {
-    HAL_ADC_Start_DMA(&hadc1, adc1_data, ADC1_DATA_SIZE);
+    HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc1_data, ADC1_DATA_SIZE);
 }
 
 const ADC_FinalData_t *ADC_UpdateData(void)
