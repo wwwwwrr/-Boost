@@ -1,54 +1,101 @@
-# Boost 固件项目说明
+# Boost 固件执行流程
 
-## 项目目标
+## 1. 系统初始化
 
-本项目是基于 STM32F103C8 的 Boost 电源控制固件。当前代码围绕输出电压、输出电流、功率/输入相关电压和 A 相电感电流采样，驱动 TIM1 互补 PWM，并预留恒压/恒流双环 PID 控制、软启动、故障停机和按键/串口调试接口。
+上电后 `main()` 依次初始化 HAL、系统时钟、GPIO、按键、DMA、ADC1/ADC2、TIM1/TIM2/TIM3、USART，最后调用 `APP_ControlInit()`。
 
-## 主控与时钟
+`APP_ControlInit()` 负责初始化控制器状态、PID、ADC 和 PWM。当前代码中，它会直接启动 ADC1 DMA、TIM1 PWM 和 TIM2 比较中断，但不会启动 TIM3 控制中断。初始化完成后系统状态为 `SYS_IDLE`。
 
-- MCU：`STM32F103C8`。
-- 系统时钟：外部 HSE，经 PLL x9 得到 72 MHz。
-- APB1：36 MHz；APB2：72 MHz。
-- ADC 时钟：PCLK2 / 6，即 12 MHz。
+## 2. 主循环任务调度
 
-## 外设与引脚配置
+初始化结束后，主循环一直执行：
 
-- `TIM1`：Boost 主 PWM。使用 `PA8 = TIM1_CH1` 和 `PB13 = TIM1_CH1N`，互补输出；ARR 为 `719`，PSC 为 `0`，PWM 频率为 `100 kHz`。当前 PWM 配置默认占空比为 `20%`，死区为 `0 ns`。
-- `TIM2`：ADC2 采样触发定时器。ARR 为 `719`，PSC 为 `0`，计数频率同为 `100 kHz`。TIM2 被 TIM1 的更新 TRGO 同步复位，`CCR1 = 360`，因此在 TIM1 周期中点附近产生比较中断。
-- `TIM3`：控制环定时器。配置为 `10 kHz`，中断回调中执行 `APP_ControlFastTask()`。
-- `ADC1`：连续扫描 + DMA 循环，通道顺序为 `PA3 ADC_IOUT`、`PA4 ADC_UOUT`、`PA5 ADC_POW`。
-- `ADC2`：单次采样 `PA0 ADC_A`，用于 A 相电感电流。
-- `DMA1_Channel1`：服务 ADC1，半字外设到内存，循环模式。
-- `USART1`：`PB6/PB7`，115200，`printf` 重定向到 USART1。
-- `USART3`：`PB10/PB11`，115200，当前主要是预留。
-- GPIO：`PC13/PC14/PC15` 为 RGB LED；`PB8/PB9` 为软件 I2C；`PB12` 为 `SHUT_OFF` 输出；`PB5/PB4/PB3/PA15` 为四个上拉按键，低电平有效。中速任务中使用非阻塞扫描，KEY1 请求启动，KEY2 请求停止，KEY3 请求清故障，KEY4 预留。
+```c
+APP_ControlTask();
+```
 
-## ADC 采样与触发关系
+`APP_ControlTask()` 按时间调度两个任务：
 
-ADC1 用于慢速/连续量采样：输出电流、输出电压和功率相关电压。`ADC_Start()` 会启动 ADC1 DMA，但当前 `APP_ControlInit()` 和 `main()` 中尚未调用它，因此 ADC1 DMA 数据流还没有真正接入启动流程。
+- `APP_ControlMediumTask()`：10 ms 一次，处理中速逻辑和按键。
+- `APP_ControlSlowTask()`：200 ms 一次，目前主要预留给显示、串口打印等低实时任务。
 
-ADC2 用于相电流定点采样：TIM1 每次更新产生 TRGO，TIM2 收到 ITR0 后复位计数；TIM2 计到 `360` 产生 CC1 中断，`ADC_TIM_CC_IRQHandler()` 在中断里调用 `HAL_ADC_Start_IT(&hadc2)`，ADC2 转换完成后在 `HAL_ADC_ConvCpltCallback()` 中保存最新 `ADCA` 原始值。
+## 3. 中速任务与按键
 
-采样换算关系在 `bsp_adc.h` 中定义：
+`APP_ControlMediumTask()` 每 10 ms 调用一次 `KeyScanNoDelay()`，按键扫描为非阻塞消抖。
 
-- `Uout = ADC_UOUT 电压 x 26`
-- `Power = ADC_POW 电压 x 5`
-- `Iout = ADC_IOUT 电压 x 20`
-- `PhaseA = (ADC_A 电压 - 1.1 V) x 8`
+按键映射如下：
 
-## 控制逻辑
+- KEY1：置位 `s_start_cmd`，请求启动。
+- KEY2：置位 `s_stop_cmd`，请求停止。
+- KEY3：置位 `s_clear_fault_cmd`，请求清故障。
+- KEY4：当前预留。
 
-控制模块状态机位于 `Core/user_control/app_control.c`，状态包括：
+## 4. KEY1 启动控制
 
-- `SYS_IDLE`：空闲，停止控制定时器并关闭 PWM。
-- `SYS_SOFT_START`：软启动，`vref_now` 从 0 按 `0.01 V/ms` 上升到默认目标 `12 V`。
-- `SYS_RUN`：正常闭环运行。
-- `SYS_FAULT`：故障状态，强制关闭所有 PWM。
+按下 KEY1 后，中速任务检测到启动命令。如果当前状态是 `SYS_IDLE`，则执行：
 
-闭环计算流程为：先调用 `ADC_UpdateData()` 更新测量值，再计算电压误差 `vref_now - uout` 和电流误差 `1.0 A - iout`。电压环 PID 输出 `duty_cv`，电流环 PID 输出 `duty_cc`，最终占空比取两者较小值，并限制在 `0% ~ 70%`。目前只输出到 `TIM1_CH1`，`duty_a/b/c` 仍是同一个总占空比，三相均流/相电流限流逻辑还处于 TODO。
+```text
+清软启动和 PID
+状态切换到 SYS_SOFT_START
+启动 TIM3 中断
+```
 
-## 当前运行状态与待接入点
+也就是从这里开始，TIM3 周期中断会执行高速控制任务。
 
-`main()` 初始化 GPIO、按键、DMA、ADC、TIM、USART 后调用 `APP_ControlInit()`，随后每秒通过 USART1 打印 `Hello`。当前主循环没有调用 `APP_ControlTask()`，按键扫描也没有接到 `APP_ControlStart()` / `APP_ControlStop()`，所以软启动和 10 kHz 控制状态机需要进一步接入主循环或事件调度。
+## 5. TIM3 高速控制任务
 
-另外，`APP_ControlInit()` 当前会执行 `PWM_init()` 和 `PWM_Start(TIM_CHANNEL_1)`，因此上电初始化后 TIM1 CH1/CH1N 会按默认 `20%` 占空比启动；如果希望由软启动统一接管，应在后续修改中调整这个启动时序。
+TIM3 是控制环定时器。TIM3 中断中调用 `APP_ControlFastTask()`，它根据当前状态切换执行：
+
+- `SYS_IDLE`：空闲处理。
+- `SYS_SOFT_START`：软启动控制。
+- `SYS_RUN`：正常闭环控制。
+- `SYS_FAULT`：故障状态。
+
+软启动和运行状态中，主要执行：
+
+```text
+更新 ADC 数据
+计算电压环 PID
+计算电流环 PID
+取较小占空比
+占空比限幅
+更新 TIM1 PWM
+```
+
+软启动阶段还会逐步增加 `vref_now`，直到目标电压 `12 V`，然后切换到 `SYS_RUN`。
+
+## 6. PWM 与 ADC 触发关系
+
+TIM1 负责输出 Boost PWM，当前使用 `TIM1_CH1 / TIM1_CH1N` 互补输出。
+
+TIM2 用来触发 ADC2 采样：
+
+```text
+TIM1 update 触发 TIM2 复位
+TIM2 计到 CCR1 后进入比较中断
+TIM2 中断中启动 ADC2 单次采样
+ADC2 完成后保存相电流数据
+```
+
+ADC1 则通过 DMA 连续采样输出电压、输出电流和功率相关通道。
+
+## 7. KEY2 停止
+
+按下 KEY2 后，中速任务执行停止流程：
+
+```text
+停止 TIM3 控制中断
+停止 TIM1 PWM
+清软启动和 PID
+状态回到 SYS_IDLE
+```
+
+当前停止流程没有显式停止 TIM2 比较中断和 ADC1 DMA。
+
+## 8. KEY3 清故障
+
+如果当前处于 `SYS_FAULT`，按下 KEY3 后会清除故障标志，清软启动和 PID，并切回 `SYS_IDLE`。
+
+## 总结
+
+整体流程是：初始化后主循环调度中速任务；中速任务扫描按键；KEY1 切入软启动并启动 TIM3；TIM3 中断执行高速控制，完成 ADC 更新、PID 计算和 PWM 更新；KEY2 停止控制和 PWM；KEY3 清除故障。

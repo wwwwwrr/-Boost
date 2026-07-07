@@ -87,6 +87,7 @@ void Error_Handler(void);
 #define IIC_SDA_GPIO_Port GPIOB
 
 #define SHUT_OFF GPIO_PIN_12
+#define SHUT_OFF_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

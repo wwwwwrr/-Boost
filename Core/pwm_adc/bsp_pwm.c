@@ -151,6 +151,7 @@ void PWM_ApplyConfig(uint32_t channel, const PWM_Config_t *config)
 
     PWM_SetDutyByChannel(channel, s_pwm_config[pwm_index].pwm_duty);
     PWM_SetDeadTime(s_pwm_config[pwm_index].DeadTime);
+
 }
 
 // 启动指定 TIM1 通道的 PWM 主输出和互补输出。
@@ -169,6 +170,10 @@ void PWM_Start(uint32_t channel)
         HAL_TIMEx_PWMN_Start(&htim1, channel);
     }
     __HAL_TIM_MOE_ENABLE(&htim1);
+    //使占空比在下一个周期生效
+    __HAL_TIM_ENABLE_OCxPRELOAD(&htim1, TIM_CHANNEL_1);
+    // __HAL_TIM_ENABLE_OCxPRELOAD(&htim1, TIM_CHANNEL_2);
+    // __HAL_TIM_ENABLE_OCxPRELOAD(&htim1, TIM_CHANNEL_3);
 }
 
 //PWM 初始化函数，应用所有已配置的 TIM1 PWM 通道设置。

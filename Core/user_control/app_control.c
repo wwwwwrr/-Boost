@@ -89,6 +89,9 @@ static void APP_ControlTimerStop(void)
 static void APP_SetState(SystemState_t state)
 {
     s_power_ctrl.state = state;
+    if (state == SYS_IDLE) {
+        HAL_GPIO_WritePin(SHUT_OFF_Port, SHUT_OFF, GPIO_PIN_RESET);
+    }
 }
 
 // 清空控制数据，恢复占空比、模式、故障标志等默认值。
@@ -191,6 +194,7 @@ static void APP_PWMUpdate(void)
 // 空闲状态处理：关闭所有 PWM 输出。
 static void APP_StateIdle(void)
 {
+    HAL_GPIO_WritePin(SHUT_OFF_Port, SHUT_OFF, GPIO_PIN_RESET);
     // APP_ControlTimerStop();
     // PWM_StopAll();
 }
