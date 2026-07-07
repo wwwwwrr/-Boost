@@ -1,5 +1,6 @@
 #include "app_control.h"
 #include "bsp_pwm.h"
+#include "Key.h"
 #include "pid.h"
 #include "tim.h"
 // 中速任务周期，单位 ms，用于启动/停止/清故障等状态管理。
@@ -190,8 +191,8 @@ static void APP_PWMUpdate(void)
 // 空闲状态处理：关闭所有 PWM 输出。
 static void APP_StateIdle(void)
 {
-    APP_ControlTimerStop();
-    PWM_StopAll();
+    // APP_ControlTimerStop();
+    // PWM_StopAll();
 }
 
 
@@ -235,7 +236,7 @@ static void APP_StateRun(void)
 // 故障状态处理：强制关闭 PWM。
 static void APP_StateFault(void)
 {
-    APP_ControlTimerStop();
+    // APP_ControlTimerStop();
     PWM_ForceOffAll();
 }
 
@@ -251,7 +252,7 @@ void APP_ControlInit(void)
     s_last_medium_tick = HAL_GetTick();
     s_last_slow_tick = s_last_medium_tick;
     PID_ControlInit();
-
+    ADC_Start();
 
     //开启pwm输出
     PWM_init();
@@ -296,7 +297,10 @@ void APP_ControlFastTask(void)
 
         case SYS_FAULT:
         default:
-            APP_StateFault();
+            /*
+             * 故障状态下 TIM3 会由非高实时流程关闭。
+             * 这里避免在 TIM3 中断中 Stop 自己。
+             */
             break;
     }
 }
@@ -304,6 +308,21 @@ void APP_ControlFastTask(void)
 // 中速任务：处理启动、停止、清故障等低频状态管理动作。
 void APP_ControlMediumTask(void)
 {
+    uint8_t key_value;
+
+    key_value = KeyScanNoDelay();
+    if (key_value == 1U) {
+        s_start_cmd = 1U;
+    } else if (key_value == 2U) {
+        s_stop_cmd = 1U;
+    } else if (key_value == 3U) {
+        s_clear_fault_cmd = 1U;
+    }
+
+    if (s_power_ctrl.state == SYS_FAULT) {
+        APP_ControlTimerStop();
+    }
+
     if (s_stop_cmd != 0U) {
         s_stop_cmd = 0U;
         APP_ControlTimerStop();

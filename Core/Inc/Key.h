@@ -22,6 +22,7 @@ extern "C" {
 
 void KEY_Init(void);
 uint8_t KeyScan(uint8_t mode);
+uint8_t KeyScanNoDelay(void);
 
 /* USER CODE BEGIN Prototypes */
 

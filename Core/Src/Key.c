@@ -1,5 +1,17 @@
 #include "Key.h"
 
+#define KEY_DEBOUNCE_COUNT 3U
+
+static uint8_t KeyReadRaw(void)
+{
+  if (KEY1) return 1U;
+  if (KEY2) return 2U;
+  if (KEY3) return 3U;
+  if (KEY4) return 4U;
+
+  return 0U;
+}
+
 void KEY_Init(void)
 {
   GPIO_InitTypeDef GPIO_InitStruct = {0};
@@ -55,4 +67,39 @@ uint8_t KeyScan(uint8_t mode)
   }
 
   return 0;
+}
+
+uint8_t KeyScanNoDelay(void)
+{
+  static uint8_t last_raw_key = 0U;
+  static uint8_t stable_count = 0U;
+  static uint8_t key_released = 1U;
+  uint8_t raw_key;
+
+  raw_key = KeyReadRaw();
+
+  if (raw_key == last_raw_key) {
+    if (stable_count < KEY_DEBOUNCE_COUNT) {
+      stable_count++;
+    }
+  } else {
+    last_raw_key = raw_key;
+    stable_count = 1U;
+  }
+
+  if (stable_count < KEY_DEBOUNCE_COUNT) {
+    return 0U;
+  }
+
+  if (raw_key == 0U) {
+    key_released = 1U;
+    return 0U;
+  }
+
+  if (key_released != 0U) {
+    key_released = 0U;
+    return raw_key;
+  }
+
+  return 0U;
 }
