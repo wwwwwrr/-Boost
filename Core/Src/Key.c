@@ -1,15 +1,52 @@
 #include "Key.h"
+#include "app_control.h"
 
-#define KEY_DEBOUNCE_COUNT 3U
+#define KEY_DEBOUNCE_COUNT     3U
+#define KEY_DEBOUNCE_MS        20U
+
+#define KEY_ID_1               1U
+#define KEY_ID_2               2U
+#define KEY_ID_3               3U
+#define KEY_ID_4               4U
+
+static volatile uint8_t key1_event;
+static volatile uint8_t key2_event;
+static volatile uint8_t key3_event;
+static volatile uint8_t key4_event;
+
+static volatile uint32_t key1_tick;
+static volatile uint32_t key2_tick;
+static volatile uint32_t key3_tick;
+static volatile uint32_t key4_tick;
 
 static uint8_t KeyReadRaw(void)
 {
-  if (KEY1) return 1U;
-  if (KEY2) return 2U;
-  if (KEY3) return 3U;
-  if (KEY4) return 4U;
+  if (KEY1) return KEY_ID_1;
+  if (KEY2) return KEY_ID_2;
+  if (KEY3) return KEY_ID_3;
+  if (KEY4) return KEY_ID_4;
 
   return 0U;
+}
+
+static uint8_t Key_IsStillPressed(uint8_t key_id)
+{
+  switch (key_id) {
+    case KEY_ID_1:
+      return KEY1 ? 1U : 0U;
+
+    case KEY_ID_2:
+      return KEY2 ? 1U : 0U;
+
+    case KEY_ID_3:
+      return KEY3 ? 1U : 0U;
+
+    case KEY_ID_4:
+      return KEY4 ? 1U : 0U;
+
+    default:
+      return 0U;
+  }
 }
 
 void KEY_Init(void)
@@ -22,51 +59,26 @@ void KEY_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   GPIO_InitStruct.Pin = KEY4_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(KEY4_GPIO_Port, &GPIO_InitStruct);
 
   GPIO_InitStruct.Pin = KEY3_Pin | KEY2_Pin | KEY1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-}
 
-uint8_t KeyScan(uint8_t mode)
-{
-  static uint8_t key_up = 1;
-  uint8_t keyvalue;
+  HAL_NVIC_SetPriority(EXTI3_IRQn, 2, 0);
+  HAL_NVIC_EnableIRQ(EXTI3_IRQn);
 
-  if (mode) key_up = 1;
+  HAL_NVIC_SetPriority(EXTI4_IRQn, 2, 0);
+  HAL_NVIC_EnableIRQ(EXTI4_IRQn);
 
-  keyvalue = 0;
-  if (KEY1) keyvalue = 1;
-  else if (KEY2) keyvalue = 2;
-  else if (KEY3) keyvalue = 3;
-  else if (KEY4) keyvalue = 4;
+  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 2, 0);
+  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
 
-  if (key_up && keyvalue)
-  {
-    HAL_Delay(10);
-
-    keyvalue = 0;
-    if (KEY1) keyvalue = 1;
-    else if (KEY2) keyvalue = 2;
-    else if (KEY3) keyvalue = 3;
-    else if (KEY4) keyvalue = 4;
-
-    if (keyvalue)
-    {
-      key_up = 0;
-      return keyvalue;
-    }
-  }
-  else if (keyvalue == 0)
-  {
-    key_up = 1;
-  }
-
-  return 0;
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 2, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 }
 
 uint8_t KeyScanNoDelay(void)
@@ -102,4 +114,67 @@ uint8_t KeyScanNoDelay(void)
   }
 
   return 0U;
+}
+
+void Key_Task_10ms(void)
+{
+  uint32_t now_tick;
+
+  now_tick = HAL_GetTick();
+
+  if ((key1_event != 0U) && ((now_tick - key1_tick) >= KEY_DEBOUNCE_MS)) {
+    key1_event = 0U;
+
+    if (Key_IsStillPressed(KEY_ID_1) != 0U) {
+      APP_ControlStart();
+    }
+  }
+
+  if ((key2_event != 0U) && ((now_tick - key2_tick) >= KEY_DEBOUNCE_MS)) {
+    key2_event = 0U;
+
+    if (Key_IsStillPressed(KEY_ID_2) != 0U) {
+      APP_ControlStop();
+    }
+  }
+
+  if ((key3_event != 0U) && ((now_tick - key3_tick) >= KEY_DEBOUNCE_MS)) {
+    key3_event = 0U;
+
+    if (Key_IsStillPressed(KEY_ID_3) != 0U) {
+      APP_ControlClearFault();
+    }
+  }
+
+  if ((key4_event != 0U) && ((now_tick - key4_tick) >= KEY_DEBOUNCE_MS)) {
+    key4_event = 0U;
+
+    if (Key_IsStillPressed(KEY_ID_4) != 0U) {
+      /*
+       * TODO:
+       * Reserve KEY4 for mode switching or parameter adjustment.
+       */
+    }
+  }
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+  uint32_t now_tick;
+
+  now_tick = HAL_GetTick();
+
+  if (GPIO_Pin == KEY1_Pin) {
+    key1_event = 1U;
+    key1_tick = now_tick;
+  } else if (GPIO_Pin == KEY2_Pin) {
+    key2_event = 1U;
+    key2_tick = now_tick;
+  } else if (GPIO_Pin == KEY3_Pin) {
+    key3_event = 1U;
+    key3_tick = now_tick;
+  } else if (GPIO_Pin == KEY4_Pin) {
+    key4_event = 1U;
+    key4_tick = now_tick;
+  }
 }

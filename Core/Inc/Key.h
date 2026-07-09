@@ -21,8 +21,8 @@ extern "C" {
 /* USER CODE END Private defines */
 
 void KEY_Init(void);
-uint8_t KeyScan(uint8_t mode);
 uint8_t KeyScanNoDelay(void);
+void Key_Task_10ms(void);
 
 /* USER CODE BEGIN Prototypes */
 

@@ -8,7 +8,7 @@ static const uint32_t s_pwm_channel[PWM_CHANNEL_COUNT] = {
 };
 
 PWM_Config_t s_pwm_config[PWM_CHANNEL_COUNT] = {
-    {PWM_TIM1_PERIOD, PWM_TIM1_FREQ_HZ, 20.0f, 0.0f, 100.0f, 0.0f},
+    {PWM_TIM1_PERIOD, PWM_TIM1_FREQ_HZ, 00.0f, 0.0f, 100.0f, 0.0f},
 };
 
 // 根据 TIM_CHANNEL_x 查找内部配置下标。
@@ -123,7 +123,7 @@ static void PWM_SetDutyByChannel(uint32_t channel, float duty_percent)
         return;
     }
 
-    duty_percent = PWM_ClampDutyPercent(duty_percent);
+    //duty_percent = PWM_ClampDutyPercent(duty_percent);
     duty_percent = PWM_ClampFloat(duty_percent,
                                   s_pwm_config[pwm_index].duty_min,
                                   s_pwm_config[pwm_index].duty_max);
@@ -252,7 +252,7 @@ void PWM_ForceOff(uint32_t channel)
 }
 
 // 立即强制关闭所有已配置的 TIM1 PWM 通道。
-void PWM_ForceOffAll(void)
+void  PWM_ForceOffAll(void)
 {
     uint8_t pwm_index;
 

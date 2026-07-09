@@ -54,13 +54,13 @@ typedef struct {
 } ADC_FinalData_t;
 
 // 更新 ADC 数据，并返回当前最终换算值。
-const ADC_FinalData_t *ADC_UpdateData(void);
+ADC_FinalData_t ADC_UpdateData(void);
 
 // 获取当前 ADC 通道详细数据，包含 raw、ADC 引脚电压和最终换算值。
-const ADC_Data_t *ADC_GetData(void);
+ADC_Data_t ADC_GetData(void);
 
 // 获取上一时刻最终换算值。
-const ADC_FinalData_t *ADC_GetLastValueData(void);
+ADC_FinalData_t ADC_GetLastValueData(void);
 
 void ADC_Start(void);
 void ADC_Stop(void);

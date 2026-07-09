@@ -8,11 +8,11 @@ extern "C" {
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 
-#define APP_CONFIG_VOUT_SET_DEFAULT  12.0f   //v
-#define APP_CONFIG_IOUT_SET_DEFAULT  1.0f    //A
-#define APP_CONFIG_VOUT_OVP_DEFAULT  15.0f   //v
+#define APP_CONFIG_VOUT_SET_DEFAULT  50.0f   //v
+#define APP_CONFIG_IOUT_SET_DEFAULT  2.0f    //A
+#define APP_CONFIG_VOUT_OVP_DEFAULT  60.0f   //v
 #define APP_CONFIG_DUTY_MIN_DEFAULT  0.0f    // 最小占空比，单位 %
-#define APP_CONFIG_DUTY_MAX_DEFAULT  70.0f   // 最大占空比，单位 %
+#define APP_CONFIG_DUTY_MAX_DEFAULT  50.0f   // 最大占空比，单位 %
 
 
 //系统状态

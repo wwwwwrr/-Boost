@@ -49,7 +49,7 @@ void PID_Reset(PID_t *pid)
     pid->integral = 0.0f;
     pid->last_err = 0.0f;
 }
-
+//增量pid
 float PID_Calculate(PID_t *pid, float err)
 {
     float p_out;
@@ -61,19 +61,15 @@ float PID_Calculate(PID_t *pid, float err)
         return 0.0f;
     }
 
-    p_out = pid->kp * err;
+    p_out = pid->kp * (err - pid->last_err);
 
-    pid->integral += err * PID_DT_SEC;
-    pid->integral = PID_LimitFloat(pid->integral,
-                                   pid->integral_min,
-                                   pid->integral_max);
-    i_out = pid->ki * pid->integral;
+    i_out = pid->ki * err;
 
-    d_out = pid->kd * ((err - pid->last_err) / PID_DT_SEC);
     pid->last_err = err;
 
-    output = p_out + i_out + d_out;
+    output = p_out + i_out;
 
+    output = PID_LimitFloat(output, -0.10f, 0.10f);
     return output;
 }
 

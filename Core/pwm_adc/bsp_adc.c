@@ -54,7 +54,7 @@ void ADC_Start(void)
     HAL_ADC_Start_DMA(&hadc1, (uint32_t *)adc1_data, ADC1_DATA_SIZE);
 }
 
-const ADC_FinalData_t *ADC_UpdateData(void)
+ ADC_FinalData_t ADC_UpdateData(void)
 {
     uint16_t iout_raw;
     uint16_t uout_raw;
@@ -98,17 +98,17 @@ const ADC_FinalData_t *ADC_UpdateData(void)
         s_adc_final_data.phase_a = s_adc_data.phase_a.current;
     }
 
-    return &s_adc_final_data;
+    return s_adc_final_data;
 }
 
-const ADC_Data_t *ADC_GetData(void)
+ADC_Data_t ADC_GetData(void)
 {
-    return &s_adc_data;
+    return s_adc_data;
 }
 
-const ADC_FinalData_t *ADC_GetLastValueData(void)
+ADC_FinalData_t ADC_GetLastValueData(void)
 {
-    return &s_adc_last_value_data;
+    return s_adc_last_value_data;
 }
 
 void ADC_Stop(void)

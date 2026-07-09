@@ -12,8 +12,8 @@ extern "C" {
 #define PID_DT_SEC                  (1.0f / (float)TIM3_CONTROL_FREQ_HZ)
 
 // 电压环 PID 初始参数，后续根据实际波形微调。
-#define PID_VOLTAGE_KP_DEFAULT      1.0f
-#define PID_VOLTAGE_KI_DEFAULT      0.0f
+#define PID_VOLTAGE_KP_DEFAULT      0.05f
+#define PID_VOLTAGE_KI_DEFAULT      0.001f
 #define PID_VOLTAGE_KD_DEFAULT      0.0f
 #define PID_VOLTAGE_INTEGRAL_MIN   (-100.0f)
 #define PID_VOLTAGE_INTEGRAL_MAX   100.0f
